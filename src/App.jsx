@@ -366,9 +366,11 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div className="header-brand">
-          <span className="header-icon">🍚</span>
+          <div className="header-logo">
+            <span className="logo-tn">TN</span>
+          </div>
           <div>
-            <h1>TN PDS Status</h1>
+            <h1>TNPDS Status</h1>
             <p className="subtitle">Ration shop status checker</p>
           </div>
         </div>

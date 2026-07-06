@@ -1,4 +1,4 @@
-# 🍚 TN PDS Status
+# TNPDS Status
 
 > **Check if your Tamil Nadu ration shop is open — in one tap.**
 
@@ -10,7 +10,7 @@
 
 Checking your ration shop's status on [tnpds.gov.in](https://www.tnpds.gov.in) means clicking through **4 different pages**, scrolling through long tables, and waiting for each to load. On a phone, it's painful.
 
-**TN PDS Status** fixes that. Type a few letters, pick your shop, done.
+**TNPDS Status** fixes that. Type a few letters, pick your shop, done.
 
 ---
 

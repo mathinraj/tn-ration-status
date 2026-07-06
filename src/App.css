@@ -69,9 +69,23 @@ body {
   gap: 14px;
 }
 
-.header-icon {
-  font-size: 2.2rem;
-  line-height: 1;
+.header-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.logo-tn {
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .header h1 {
@@ -803,8 +817,14 @@ body {
     padding: 20px 0 14px;
   }
 
-  .header-icon {
-    font-size: 1.8rem;
+  .header-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+
+  .logo-tn {
+    font-size: 0.82rem;
   }
 
   .header h1 {
