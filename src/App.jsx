@@ -49,19 +49,44 @@ function ShopCard({ status }) {
           <p>{shop.addressLine1}</p>
           <p>{shop.addressLine3}, {shop.ltaluk}</p>
           <p>{shop.ldistrict} — {shop.addressLine2}</p>
+          {shop.latitude && shop.longitude && (
+            <p>
+              <a
+                href={`https://www.google.com/maps?q=${shop.latitude},${shop.longitude}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in Maps ↗
+              </a>
+            </p>
+          )}
         </div>
 
         <div className="detail-group">
           <h3>Contact</h3>
           <p>{shop.contactPerson}</p>
-          <p>{shop.phoneNumber}</p>
+          {shop.phoneNumber && (
+            <p><a href={`tel:${shop.phoneNumber}`}>{shop.phoneNumber}</a></p>
+          )}
         </div>
 
         {hours && (
           <div className="detail-group">
             <h3>Operating Hours</h3>
-            <p>Session 1: {hours.firstSessionOpeningTime?.slice(0, 5)} – {hours.firstSessionClosingTime?.slice(0, 5)}</p>
-            <p>Session 2: {hours.secondSessionOpeningTime?.slice(0, 5)} – {hours.secondSessionClosingTime?.slice(0, 5)}</p>
+            <div className="hours-grid">
+              <div className="hour-block">
+                <span className="hour-block-label">Session 1</span>
+                <span className="hour-block-time">
+                  {hours.firstSessionOpeningTime?.slice(0, 5)} – {hours.firstSessionClosingTime?.slice(0, 5)}
+                </span>
+              </div>
+              <div className="hour-block">
+                <span className="hour-block-label">Session 2</span>
+                <span className="hour-block-time">
+                  {hours.secondSessionOpeningTime?.slice(0, 5)} – {hours.secondSessionClosingTime?.slice(0, 5)}
+                </span>
+              </div>
+            </div>
           </div>
         )}
 
