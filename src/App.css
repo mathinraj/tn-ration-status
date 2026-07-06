@@ -113,15 +113,17 @@ body {
   margin-bottom: 16px;
 }
 
-.select-group {
+/* Searchable Select */
+.ss-group {
   margin-bottom: 14px;
+  position: relative;
 }
 
-.select-group:last-of-type {
+.ss-group:last-of-type {
   margin-bottom: 0;
 }
 
-.select-group label {
+.ss-group label {
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
@@ -131,35 +133,138 @@ body {
   margin-bottom: 6px;
 }
 
-.select-group select {
+.ss-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ss-input {
   width: 100%;
-  /* 16px prevents iOS Safari auto-zoom on focus */
   font-size: 16px;
-  padding: 12px 40px 12px 14px;
+  padding: 12px 68px 12px 14px;
   min-height: 48px;
   border: 1.5px solid var(--border);
   border-radius: 10px;
   background: var(--bg);
   color: var(--text);
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8.825a.5.5 0 0 1-.354-.146l-4-4a.5.5 0 0 1 .708-.708L6 7.617l3.646-3.646a.5.5 0 0 1 .708.708l-4 4A.5.5 0 0 1 6 8.825z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
   touch-action: manipulation;
+  font-family: inherit;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-.select-group select:focus {
-  outline: none;
+.ss-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.ss-open .ss-input {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  cursor: text;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
-.select-group select:disabled {
+.ss-input:focus {
+  outline: none;
+}
+
+.ss-disabled .ss-input {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.ss-clear {
+  position: absolute;
+  right: 32px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+
+.ss-clear:hover {
+  background: var(--border);
+}
+
+.ss-arrow {
+  position: absolute;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-right: 2px solid var(--text-secondary);
+  border-bottom: 2px solid var(--text-secondary);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+  margin-top: -3px;
+}
+
+.ss-arrow-up {
+  transform: rotate(-135deg);
+  margin-top: 3px;
+}
+
+.ss-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-top: none;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  list-style: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.ss-option {
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.1s;
+  border-bottom: 1px solid var(--border);
+  touch-action: manipulation;
+}
+
+.ss-option:last-child {
+  border-bottom: none;
+}
+
+.ss-highlighted {
+  background: #eff6ff;
+}
+
+.ss-selected {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ss-no-match {
+  padding: 16px 14px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+  font-style: italic;
 }
 
 /* Actions */
@@ -496,8 +601,18 @@ body {
     border-radius: 10px;
   }
 
-  .select-group label {
+  .ss-group label {
     font-size: 0.7rem;
+  }
+
+  .ss-input {
+    padding: 10px 60px 10px 12px;
+    min-height: 44px;
+  }
+
+  .ss-option {
+    padding: 11px 12px;
+    font-size: 0.85rem;
   }
 
   .shop-card {
@@ -575,13 +690,13 @@ body {
     display: none;
   }
 
-  .select-group {
+  .ss-group {
     margin-bottom: 8px;
   }
 
-  .select-group select {
+  .ss-input {
     min-height: 40px;
-    padding: 8px 40px 8px 12px;
+    padding: 8px 60px 8px 12px;
   }
 
   .controls {

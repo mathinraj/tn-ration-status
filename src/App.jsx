@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { fetchDistricts, fetchTaluks, fetchShops, fetchShopStatus } from "./api";
+import SearchableSelect from "./SearchableSelect";
 import "./App.css";
 
 const STORAGE_KEY = "tnpds_favorite";
@@ -126,6 +127,21 @@ export default function App() {
   const [error, setError] = useState(null);
   const [hasFavorite, setHasFavorite] = useState(false);
 
+  const districtOptions = districts.map((d) => ({
+    value: d.id,
+    label: `${d.name} — ${d.tname}`,
+  }));
+
+  const talukOptions = taluks.map((t) => ({
+    value: t.id,
+    label: `${t.name} — ${t.tname}`,
+  }));
+
+  const shopOptions = shops.map((s) => ({
+    value: s.code,
+    label: `${s.code} — ${s.name}`,
+  }));
+
   useEffect(() => {
     fetchDistricts()
       .then(setDistricts)
@@ -133,7 +149,6 @@ export default function App() {
       .finally(() => setLoading((l) => ({ ...l, districts: false })));
   }, []);
 
-  // Auto-load favorite after districts are loaded
   useEffect(() => {
     if (districts.length === 0) return;
     const fav = loadFavorite();
@@ -228,7 +243,6 @@ export default function App() {
     [shops]
   );
 
-  // Cascade favorite auto-selection
   useEffect(() => {
     if (selectedDistrict && districts.length && taluks.length === 0 && !loading.taluks) {
       handleDistrictChange(selectedDistrict);
@@ -287,62 +301,41 @@ export default function App() {
       )}
 
       <div className="controls">
-        <div className="select-group">
-          <label htmlFor="district">District / மாவட்டம்</label>
-          <select
-            id="district"
-            value={selectedDistrict}
-            onChange={(e) => handleDistrictChange(e.target.value)}
-            disabled={loading.districts}
-          >
-            <option value="">
-              {loading.districts ? "Loading..." : "— Select District —"}
-            </option>
-            {districts.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name} — {d.tname}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SearchableSelect
+          id="district"
+          label="District / மாவட்டம்"
+          options={districtOptions}
+          value={selectedDistrict}
+          onChange={handleDistrictChange}
+          disabled={loading.districts}
+          loading={loading.districts}
+          placeholder="Type to search district..."
+          loadingText="Loading districts..."
+        />
 
-        <div className="select-group">
-          <label htmlFor="taluk">Taluk / தாலுகா</label>
-          <select
-            id="taluk"
-            value={selectedTaluk}
-            onChange={(e) => handleTalukChange(e.target.value)}
-            disabled={!selectedDistrict || loading.taluks}
-          >
-            <option value="">
-              {loading.taluks ? "Loading..." : "— Select Taluk —"}
-            </option>
-            {taluks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} — {t.tname}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SearchableSelect
+          id="taluk"
+          label="Taluk / தாலுகா"
+          options={talukOptions}
+          value={selectedTaluk}
+          onChange={handleTalukChange}
+          disabled={!selectedDistrict || loading.taluks}
+          loading={loading.taluks}
+          placeholder="Type to search taluk..."
+          loadingText="Loading taluks..."
+        />
 
-        <div className="select-group">
-          <label htmlFor="shop">Shop / கடை</label>
-          <select
-            id="shop"
-            value={selectedShop}
-            onChange={(e) => handleShopChange(e.target.value)}
-            disabled={!selectedTaluk || loading.shops}
-          >
-            <option value="">
-              {loading.shops ? "Loading..." : "— Select Shop —"}
-            </option>
-            {shops.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.code} — {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SearchableSelect
+          id="shop"
+          label="Shop / கடை"
+          options={shopOptions}
+          value={selectedShop}
+          onChange={handleShopChange}
+          disabled={!selectedTaluk || loading.shops}
+          loading={loading.shops}
+          placeholder="Type to search shop..."
+          loadingText="Loading shops..."
+        />
 
         <div className="actions">
           {selectedShop && shopStatus && (
