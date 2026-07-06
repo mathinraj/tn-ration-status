@@ -12,12 +12,14 @@ async function post(path, body = {}) {
 
 export async function fetchDistricts() {
   const data = await post("/portalreport/stateReport");
-  return data.stateLevelStatsReportDtoList.map((d) => ({
-    id: d.districtId,
-    name: d.districtName,
-    tname: d.ldistrictName,
-    code: d.districtCode,
-  }));
+  return data.stateLevelStatsReportDtoList
+    .map((d) => ({
+      id: d.districtId,
+      name: d.districtName,
+      tname: d.ldistrictName,
+      code: d.districtCode,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function fetchTaluks(districtId, districtName) {
@@ -25,21 +27,25 @@ export async function fetchTaluks(districtId, districtName) {
     districtId,
     districtName,
   });
-  return data.stateLevelStatsReportDtoList.map((t) => ({
-    id: t.talukId,
-    name: t.talukName,
-    tname: t.ltalukName,
-  }));
+  return data.stateLevelStatsReportDtoList
+    .map((t) => ({
+      id: t.talukId,
+      name: t.talukName,
+      tname: t.ltalukName,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function fetchShops(talukId) {
   const data = await post("/portalreport/talukReport", { talukId });
-  return data.stateLevelStatsReportDtoList.map((s) => ({
-    code: s.fpsCode,
-    id: s.fpsId,
-    name: s.fpsName || s.villageName,
-    incharge: s.fpsIncharge,
-  }));
+  return data.stateLevelStatsReportDtoList
+    .map((s) => ({
+      code: s.fpsCode,
+      id: s.fpsId,
+      name: s.fpsName || s.villageName,
+      incharge: s.fpsIncharge,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function fetchShopStatus(code, id) {
