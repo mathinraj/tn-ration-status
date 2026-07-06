@@ -3,18 +3,18 @@ import { fetchDistricts, fetchTaluks, fetchShops, fetchShopStatus } from "./api"
 import SearchableSelect from "./SearchableSelect";
 import "./App.css";
 
-const STORAGE_KEY = "tnpds_favorite";
+const FAVS_KEY = "tnpds_favorites";
 
-function saveFavorite(fav) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(fav));
+function loadFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem(FAVS_KEY)) || [];
+  } catch {
+    return [];
+  }
 }
 
-function loadFavorite() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return null;
-  }
+function saveFavorites(favs) {
+  localStorage.setItem(FAVS_KEY, JSON.stringify(favs));
 }
 
 function StatusBadge({ status }) {
@@ -113,6 +113,41 @@ function ShopCard({ status }) {
   );
 }
 
+function FavoritesList({ favorites, onSelect, onRemove, activeShopCode }) {
+  if (favorites.length === 0) return null;
+
+  return (
+    <div className="favorites-panel">
+      <div className="favorites-header">
+        <span className="favorites-title">★ Favorites</span>
+        {favorites.length > 2 && (
+          <span className="favorites-scroll-hint">Swipe →</span>
+        )}
+      </div>
+      <div className="favorites-list">
+        {favorites.map((fav) => (
+          <div
+            key={fav.shopCode}
+            className={`fav-chip ${fav.shopCode === activeShopCode ? "fav-chip-active" : ""}`}
+          >
+            <button className="fav-chip-btn" onClick={() => onSelect(fav)}>
+              <span className="fav-chip-name">{fav.shopName}</span>
+              <span className="fav-chip-meta">{fav.shopCode} · {fav.talukName}</span>
+            </button>
+            <button
+              className="fav-chip-remove"
+              onClick={(e) => { e.stopPropagation(); onRemove(fav.shopCode); }}
+              aria-label="Remove favorite"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [districts, setDistricts] = useState([]);
   const [taluks, setTaluks] = useState([]);
@@ -125,7 +160,7 @@ export default function App() {
 
   const [loading, setLoading] = useState({ districts: true, taluks: false, shops: false, status: false });
   const [error, setError] = useState(null);
-  const [hasFavorite, setHasFavorite] = useState(false);
+  const [favorites, setFavorites] = useState(loadFavorites);
 
   const districtOptions = districts.map((d) => ({
     value: d.id,
@@ -149,15 +184,6 @@ export default function App() {
       .finally(() => setLoading((l) => ({ ...l, districts: false })));
   }, []);
 
-  useEffect(() => {
-    if (districts.length === 0) return;
-    const fav = loadFavorite();
-    if (fav) {
-      setHasFavorite(true);
-      setSelectedDistrict(fav.districtId);
-    }
-  }, [districts]);
-
   const handleDistrictChange = useCallback(
     async (districtId) => {
       setSelectedDistrict(districtId);
@@ -177,11 +203,6 @@ export default function App() {
       try {
         const data = await fetchTaluks(dist.id, dist.name);
         setTaluks(data);
-
-        const fav = loadFavorite();
-        if (fav && fav.districtId === Number(districtId) && fav.talukId) {
-          setSelectedTaluk(fav.talukId);
-        }
       } catch (e) {
         setError(e.message);
       } finally {
@@ -205,11 +226,6 @@ export default function App() {
       try {
         const data = await fetchShops(Number(talukId));
         setShops(data);
-
-        const fav = loadFavorite();
-        if (fav && fav.talukId === Number(talukId) && fav.shopCode) {
-          setSelectedShop(fav.shopCode);
-        }
       } catch (e) {
         setError(e.message);
       } finally {
@@ -243,42 +259,77 @@ export default function App() {
     [shops]
   );
 
-  useEffect(() => {
-    if (selectedDistrict && districts.length && taluks.length === 0 && !loading.taluks) {
-      handleDistrictChange(selectedDistrict);
-    }
-  }, [selectedDistrict, districts, taluks.length, loading.taluks, handleDistrictChange]);
+  // Load a shop directly by code + id (for favorites)
+  const loadShopDirect = useCallback(
+    async (fav) => {
+      setSelectedDistrict("");
+      setSelectedTaluk("");
+      setSelectedShop(fav.shopCode);
+      setTaluks([]);
+      setShops([]);
+      setShopStatus(null);
 
-  useEffect(() => {
-    if (selectedTaluk && taluks.length && shops.length === 0 && !loading.shops) {
-      handleTalukChange(selectedTaluk);
-    }
-  }, [selectedTaluk, taluks.length, shops.length, loading.shops, handleTalukChange]);
+      setLoading((l) => ({ ...l, status: true }));
+      setError(null);
+      try {
+        const data = await fetchShopStatus(fav.shopCode, fav.shopId);
+        setShopStatus(data);
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setLoading((l) => ({ ...l, status: false }));
+      }
+    },
+    []
+  );
 
-  useEffect(() => {
-    if (selectedShop && shops.length && !shopStatus && !loading.status) {
-      handleShopChange(selectedShop);
-    }
-  }, [selectedShop, shops.length, shopStatus, loading.status, handleShopChange]);
-
-  function handleSaveFavorite() {
+  function handleAddFavorite() {
     const shop = shops.find((s) => s.code === selectedShop);
     if (!shop) return;
-    saveFavorite({
+
+    const already = favorites.some((f) => f.shopCode === shop.code);
+    if (already) return;
+
+    const dist = districts.find((d) => d.id === Number(selectedDistrict));
+    const taluk = taluks.find((t) => t.id === Number(selectedTaluk));
+
+    const newFav = {
+      shopCode: shop.code,
+      shopId: shop.id,
+      shopName: shop.name,
       districtId: Number(selectedDistrict),
+      districtName: dist?.name || "",
       talukId: Number(selectedTaluk),
-      shopCode: selectedShop,
-    });
-    setHasFavorite(true);
+      talukName: taluk?.name || "",
+    };
+
+    const updated = [...favorites, newFav];
+    setFavorites(updated);
+    saveFavorites(updated);
   }
 
-  function handleClearFavorite() {
-    localStorage.removeItem(STORAGE_KEY);
-    setHasFavorite(false);
+  function handleRemoveFavorite(shopCode) {
+    const updated = favorites.filter((f) => f.shopCode !== shopCode);
+    setFavorites(updated);
+    saveFavorites(updated);
   }
+
+  const isCurrentShopFavorited = favorites.some((f) => f.shopCode === selectedShop);
 
   function handleRefresh() {
-    if (selectedShop) handleShopChange(selectedShop);
+    if (selectedShop && shops.length) {
+      handleShopChange(selectedShop);
+    } else if (selectedShop && shopStatus) {
+      const shop = shopStatus.fpsStoreDto;
+      if (shop) {
+        setShopStatus(null);
+        setLoading((l) => ({ ...l, status: true }));
+        fetchShopStatus(shop.code, shop.id)
+          .then(setShopStatus)
+          .catch((e) => setError(e.message))
+          .finally(() => setLoading((l) => ({ ...l, status: false })));
+      }
+    }
   }
 
   const isAnyLoading = Object.values(loading).some(Boolean);
@@ -299,6 +350,13 @@ export default function App() {
           <button onClick={() => setError(null)}>✕</button>
         </div>
       )}
+
+      <FavoritesList
+        favorites={favorites}
+        onSelect={loadShopDirect}
+        onRemove={handleRemoveFavorite}
+        activeShopCode={selectedShop}
+      />
 
       <div className="controls">
         <SearchableSelect
@@ -343,15 +401,17 @@ export default function App() {
               <button className="btn btn-refresh" onClick={handleRefresh} disabled={loading.status}>
                 {loading.status ? "Checking..." : "↻ Refresh"}
               </button>
-              <button className="btn btn-fav" onClick={handleSaveFavorite}>
-                ★ Save as Favorite
-              </button>
+              {!isCurrentShopFavorited && (
+                <button className="btn btn-fav" onClick={handleAddFavorite}>
+                  ★ Add to Favorites
+                </button>
+              )}
+              {isCurrentShopFavorited && (
+                <button className="btn btn-fav-saved" disabled>
+                  ★ Favorited
+                </button>
+              )}
             </>
-          )}
-          {hasFavorite && (
-            <button className="btn btn-clear" onClick={handleClearFavorite}>
-              Clear Favorite
-            </button>
           )}
         </div>
       </div>
