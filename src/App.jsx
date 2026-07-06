@@ -28,7 +28,22 @@ function StatusBadge({ status }) {
   );
 }
 
-function ShopCard({ status }) {
+function StepIndicator({ step }) {
+  const steps = ["District", "Taluk", "Shop"];
+  return (
+    <div className="steps">
+      {steps.map((label, i) => (
+        <div key={label} className={`step ${i < step ? "step-done" : ""} ${i === step ? "step-active" : ""}`}>
+          <div className="step-circle">{i < step ? "✓" : i + 1}</div>
+          <span className="step-label">{label}</span>
+          {i < 2 && <div className={`step-line ${i < step ? "step-line-done" : ""}`} />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ShopCard({ status, isFavorited, onAddFavorite, onRefresh, refreshing }) {
   if (!status) return null;
   const shop = status.fpsStoreDto;
   const hours = status.posOperatingHoursDto;
@@ -37,43 +52,58 @@ function ShopCard({ status }) {
   return (
     <div className={`shop-card ${isOnline ? "card-online" : "card-offline"}`}>
       <div className="shop-header">
-        <div>
-          <h2 className="shop-name">{shop.name}</h2>
-          <p className="shop-code">{shop.code}</p>
-        </div>
         <StatusBadge status={status} />
+        <div className="shop-header-actions">
+          <button className="icon-btn" onClick={onRefresh} disabled={refreshing} title="Refresh">
+            <span className={refreshing ? "icon-spin" : ""}>↻</span>
+          </button>
+          {!isFavorited && (
+            <button className="icon-btn icon-btn-fav" onClick={onAddFavorite} title="Add to Favorites">☆</button>
+          )}
+          {isFavorited && (
+            <span className="icon-btn icon-btn-faved" title="Favorited">★</span>
+          )}
+        </div>
       </div>
 
+      <h2 className="shop-name">{shop.name}</h2>
+      <p className="shop-code">{shop.code}</p>
+
+      <div className="shop-divider" />
+
       <div className="shop-details">
-        <div className="detail-group">
-          <h3>Location</h3>
-          <p>{shop.addressLine1}</p>
-          <p>{shop.addressLine3}, {shop.ltaluk}</p>
-          <p>{shop.ldistrict} — {shop.addressLine2}</p>
-          {shop.latitude && shop.longitude && (
-            <p>
+        <div className="detail-row">
+          <span className="detail-icon">📍</span>
+          <div>
+            <p>{shop.addressLine1}</p>
+            <p>{shop.addressLine3}, {shop.ltaluk}</p>
+            <p className="detail-sub">{shop.ldistrict} — {shop.addressLine2}</p>
+            {shop.latitude && shop.longitude && (
               <a
+                className="detail-link"
                 href={`https://www.google.com/maps?q=${shop.latitude},${shop.longitude}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Open in Maps ↗
               </a>
-            </p>
-          )}
+            )}
+          </div>
         </div>
 
-        <div className="detail-group">
-          <h3>Contact</h3>
-          <p>{shop.contactPerson}</p>
-          {shop.phoneNumber && (
-            <p><a href={`tel:${shop.phoneNumber}`}>{shop.phoneNumber}</a></p>
-          )}
+        <div className="detail-row">
+          <span className="detail-icon">👤</span>
+          <div>
+            <p>{shop.contactPerson}</p>
+            {shop.phoneNumber && (
+              <a className="detail-link" href={`tel:${shop.phoneNumber}`}>{shop.phoneNumber}</a>
+            )}
+          </div>
         </div>
 
         {hours && (
-          <div className="detail-group">
-            <h3>Operating Hours</h3>
+          <div className="detail-row">
+            <span className="detail-icon">🕐</span>
             <div className="hours-grid">
               <div className="hour-block">
                 <span className="hour-block-label">Session 1</span>
@@ -90,23 +120,20 @@ function ShopCard({ status }) {
             </div>
           </div>
         )}
+      </div>
 
-        <div className="detail-group">
-          <h3>Stats</h3>
-          <div className="stats-grid">
-            <div className="stat">
-              <span className="stat-value">{status.numberOfCards?.toLocaleString()}</span>
-              <span className="stat-label">Cards</span>
-            </div>
-            <div className="stat">
-              <span className="stat-value">{status.numberOfBeneficiaries?.toLocaleString()}</span>
-              <span className="stat-label">Beneficiaries</span>
-            </div>
-            <div className="stat">
-              <span className="stat-value">{status.noOfAadhaarNoRegistered?.toLocaleString()}</span>
-              <span className="stat-label">Aadhaar</span>
-            </div>
-          </div>
+      <div className="stats-grid">
+        <div className="stat">
+          <span className="stat-value">{status.numberOfCards?.toLocaleString()}</span>
+          <span className="stat-label">Cards</span>
+        </div>
+        <div className="stat">
+          <span className="stat-value">{status.numberOfBeneficiaries?.toLocaleString()}</span>
+          <span className="stat-label">Beneficiaries</span>
+        </div>
+        <div className="stat">
+          <span className="stat-value">{status.noOfAadhaarNoRegistered?.toLocaleString()}</span>
+          <span className="stat-label">Aadhaar</span>
         </div>
       </div>
     </div>
@@ -176,6 +203,8 @@ export default function App() {
     value: s.code,
     label: `${s.code} — ${s.name}`,
   }));
+
+  const currentStep = selectedShop ? 3 : selectedTaluk ? 2 : selectedDistrict ? 1 : 0;
 
   useEffect(() => {
     fetchDistricts()
@@ -259,7 +288,6 @@ export default function App() {
     [shops]
   );
 
-  // Load a shop directly by code + id (for favorites)
   const loadShopDirect = useCallback(
     async (fav) => {
       setSelectedDistrict("");
@@ -337,11 +365,13 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>
+        <div className="header-brand">
           <span className="header-icon">🍚</span>
-          TN PDS Status
-        </h1>
-        <p className="subtitle">Quick ration shop status checker for Tamil Nadu</p>
+          <div>
+            <h1>TN PDS Status</h1>
+            <p className="subtitle">Ration shop status checker</p>
+          </div>
+        </div>
       </header>
 
       {error && (
@@ -359,60 +389,44 @@ export default function App() {
       />
 
       <div className="controls">
-        <SearchableSelect
-          id="district"
-          label="District / மாவட்டம்"
-          options={districtOptions}
-          value={selectedDistrict}
-          onChange={handleDistrictChange}
-          disabled={loading.districts}
-          loading={loading.districts}
-          placeholder="Type to search district..."
-          loadingText="Loading districts..."
-        />
+        <StepIndicator step={currentStep} />
 
-        <SearchableSelect
-          id="taluk"
-          label="Taluk / தாலுகா"
-          options={talukOptions}
-          value={selectedTaluk}
-          onChange={handleTalukChange}
-          disabled={!selectedDistrict || loading.taluks}
-          loading={loading.taluks}
-          placeholder="Type to search taluk..."
-          loadingText="Loading taluks..."
-        />
+        <div className="controls-fields">
+          <SearchableSelect
+            id="district"
+            label="District / மாவட்டம்"
+            options={districtOptions}
+            value={selectedDistrict}
+            onChange={handleDistrictChange}
+            disabled={loading.districts}
+            loading={loading.districts}
+            placeholder="Search district..."
+            loadingText="Loading..."
+          />
 
-        <SearchableSelect
-          id="shop"
-          label="Shop / கடை"
-          options={shopOptions}
-          value={selectedShop}
-          onChange={handleShopChange}
-          disabled={!selectedTaluk || loading.shops}
-          loading={loading.shops}
-          placeholder="Type to search shop..."
-          loadingText="Loading shops..."
-        />
+          <SearchableSelect
+            id="taluk"
+            label="Taluk / தாலுகா"
+            options={talukOptions}
+            value={selectedTaluk}
+            onChange={handleTalukChange}
+            disabled={!selectedDistrict || loading.taluks}
+            loading={loading.taluks}
+            placeholder="Search taluk..."
+            loadingText="Loading..."
+          />
 
-        <div className="actions">
-          {selectedShop && shopStatus && (
-            <>
-              <button className="btn btn-refresh" onClick={handleRefresh} disabled={loading.status}>
-                {loading.status ? "Checking..." : "↻ Refresh"}
-              </button>
-              {!isCurrentShopFavorited && (
-                <button className="btn btn-fav" onClick={handleAddFavorite}>
-                  ★ Add to Favorites
-                </button>
-              )}
-              {isCurrentShopFavorited && (
-                <button className="btn btn-fav-saved" disabled>
-                  ★ Favorited
-                </button>
-              )}
-            </>
-          )}
+          <SearchableSelect
+            id="shop"
+            label="Shop / கடை"
+            options={shopOptions}
+            value={selectedShop}
+            onChange={handleShopChange}
+            disabled={!selectedTaluk || loading.shops}
+            loading={loading.shops}
+            placeholder="Search shop..."
+            loadingText="Loading..."
+          />
         </div>
       </div>
 
@@ -422,16 +436,23 @@ export default function App() {
         </div>
       )}
 
-      <ShopCard status={shopStatus} />
+      <ShopCard
+        status={shopStatus}
+        isFavorited={isCurrentShopFavorited}
+        onAddFavorite={handleAddFavorite}
+        onRefresh={handleRefresh}
+        refreshing={loading.status}
+      />
 
       <footer className="footer">
-        <p>
-          Data from{" "}
-          <a href="https://www.tnpds.gov.in" target="_blank" rel="noopener noreferrer">
-            tnpds.gov.in
-          </a>
-          {" "}· Not affiliated with the Government of Tamil Nadu
-        </p>
+        <a href="https://tn-ration-status.vercel.app/" rel="noopener noreferrer">
+          tn-ration-status.vercel.app
+        </a>
+        <span className="footer-sep">·</span>
+        Data from{" "}
+        <a href="https://www.tnpds.gov.in" target="_blank" rel="noopener noreferrer">
+          tnpds.gov.in
+        </a>
       </footer>
     </div>
   );

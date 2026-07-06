@@ -1,38 +1,48 @@
-# TN PDS Status
+# 🍚 TN PDS Status
 
-Quick ration shop status checker for Tamil Nadu Public Distribution System (PDS).
+> **Check if your Tamil Nadu ration shop is open — in one tap.**
 
-Check if your nearest government ration shop (Fair Price Shop) is **online or offline** — in just 3 clicks instead of navigating through multiple pages on [tnpds.gov.in](https://www.tnpds.gov.in).
+### [tn-ration-status.vercel.app](https://tn-ration-status.vercel.app/)
+
+---
+
+## Why?
+
+Checking your ration shop's status on [tnpds.gov.in](https://www.tnpds.gov.in) means clicking through **4 different pages**, scrolling through long tables, and waiting for each to load. On a phone, it's painful.
+
+**TN PDS Status** fixes that. Type a few letters, pick your shop, done.
+
+---
 
 ## Features
 
-- **3-click status check** — District → Taluk → Shop → Status
-- **Save favorites** — remembers your shop for instant 0-click checks next time
-- **Shop details** — address, contact, operating hours, beneficiary stats
-- **Mobile-friendly** — works great on phones
-- **No backend needed** — calls TNPDS APIs directly (CORS allowed)
+**🔍 Searchable Dropdowns**
+Type to instantly filter 38 districts, hundreds of taluks, and thousands of shops — no more scrolling through endless tables.
 
-## Tech Stack
+**⭐ Multiple Favorites**
+Save your frequently checked shops. They appear as swipeable chips at the top — tap once, get the status.
 
-- React + Vite
-- Deployed on Vercel (static frontend only)
+**🟢 Live Status**
+Clear green (online) or red (offline) indicator, updated in real-time from the official TNPDS portal.
 
-## Development
+**📋 Shop Details**
+Address, contact person, tap-to-call phone number, operating hours, and beneficiary statistics — all in one clean card.
 
-```bash
-npm install
-npm run dev
-```
+**📍 Maps Integration**
+One tap to open the shop's location in Google Maps.
 
-## Deploy to Vercel
+**📱 Mobile-First**
+Built for phones. Proper touch targets, no-zoom inputs, safe area support for notched screens, horizontal swipe for favorites.
 
-```bash
-npm install -g vercel
-vercel
-```
+**🔓 No Login, No Backend**
+Completely free and open. No sign-up. Calls the official TNPDS APIs directly from your browser.
 
-Or connect your GitHub repo to [vercel.com](https://vercel.com) for automatic deployments.
+---
 
 ## Disclaimer
 
-This is an unofficial tool. Data is fetched directly from the Tamil Nadu PDS portal. Not affiliated with the Government of Tamil Nadu.
+This is an unofficial tool built for personal convenience. Data is sourced from the [Tamil Nadu PDS portal](https://www.tnpds.gov.in). Not affiliated with the Government of Tamil Nadu.
+
+---
+
+**MIT License**
